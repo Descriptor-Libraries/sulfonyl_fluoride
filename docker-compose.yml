@@ -1,0 +1,46 @@
+version: '3'
+
+services:
+
+  sulfonyl-fluorides_backend:
+    image: 'descriptor-backend:latest'
+    environment:
+      POSTGRES_SERVER: descriptor_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWD: "${POSTGRES_PASSWD:?is not set, expected from ../.env.secrets via the .env link in this folder}"
+      POSTGRES_DB: sulfonyl_fluoride_data
+      API_PREFIX: sulfonyl-fluorides
+    entrypoint: bash prestart.sh
+    networks:
+      - external_network
+      - descriptor-libraries-internal
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.descriptor_libraries-sulfonyl-fluorides_backend.loadbalancer.server.port=8080
+      - "traefik.http.routers.descriptor_libraries-sulfonyl-fluorides_backend.rule=(Host(`descriptor-libraries.molssi.org`) && PathPrefix(`/api/sulfonyl-fluorides`))"
+      - traefik.http.routers.descriptor_libraries-sulfonyl-fluorides_backend.entrypoints=websecure
+      - traefik.http.routers.descriptor_libraries-sulfonyl-fluorides_backend.tls.certresolver=letsencrypt
+
+  sulfonyl-fluorides_frontend:
+    image: 'descriptor-frontend:edges'
+    volumes:
+      - "./public:/app/public"
+    environment:
+      - VITE_BASE_URL=/sulfonyl-fluorides
+    networks:
+      - external_network
+    entrypoint: ash renameBase.sh
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.descriptor_libraries-frontend-sulfonyl-fluorides.rule=(Host(`descriptor-libraries.molssi.org`) && PathPrefix(`/sulfonyl-fluorides`))"
+      - "traefik.http.services.descriptor_libraries-frontend-sulfonyl-fluorides.loadbalancer.server.port=3000"
+      - traefik.http.routers.descriptor_libraries-frontend-sulfonyl-fluorides.entrypoints=websecure
+      - traefik.http.routers.descriptor_libraries-frontend-sulfonyl-fluorides.tls.certresolver=letsencrypt
+
+networks:
+  external_network:
+    # external = handled outside of this docker compose
+    name: docker_main_net
+    external: true
+  descriptor-libraries-internal:
+    external: true

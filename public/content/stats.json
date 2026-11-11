@@ -1,0 +1,15 @@
+[{
+    "number": "3,517",
+    "description": "DFT-calculated molecules"
+  },
+
+  {
+    "number": "15,732",
+    "description": "unique conformers"
+  },
+  
+  {
+    "number": "245",
+    "description": "molecular descriptors"
+  }
+]
